@@ -1,38 +1,40 @@
 <?php
+
 namespace {{BPREPLACENAMESPACE}};
 
-use {{BPREPLACENAMESPACE}}\App;
+use AcfService\AcfService;
+use PHPUnit\Framework\TestCase;
+use WpService\Implementations\FakeWpService;
+use WpUtilService\Features\Enqueue\EnqueueManager;
 
-use Brain\Monkey\Functions;
-use Mockery;
-
-class AppTest extends \PluginTestCase\PluginTestCase
+class AppTest extends TestCase
 {
-    public function testAddHooks()
+    public function testAddHooks(): void
     {
-        new App();
-    
-        self::assertNotFalse(has_action('admin_enqueue_scripts', '{{BPREPLACENAMESPACE}}\App->enqueueStyles()'));
-        self::assertNotFalse(has_action('admin_enqueue_scripts', '{{BPREPLACENAMESPACE}}\App->enqueueScripts()'));
+        $wpService = new FakeWpService(['addAction' => true]);
+        $app       = new App($this->createMock(EnqueueManager::class), $wpService, $this->createMock(AcfService::class));
+
+        $hooks = array_map(fn ($call) => [$call[0], $call[1]], $wpService->methodCalls['addAction']);
+
+        self::assertContains(['admin_enqueue_scripts', [$app, 'enqueueStyles']], $hooks);
+        self::assertContains(['admin_enqueue_scripts', [$app, 'enqueueScripts']], $hooks);
     }
 
-    public function testEnqueueStyles()
+    public function testEnqueueStyles(): void
     {
-        Functions\expect('wp_register_style')->once();
-        Functions\expect('wp_enqueue_style')->once()->with('{{BPREPLACESLUG}}-css');
+        $wpEnqueue = $this->createMock(EnqueueManager::class);
+        $wpEnqueue->expects(self::once())->method('add')->with('css/{{BPREPLACESLUG}}.css')->willReturnSelf();
 
-        $app = new App();
-
+        $app = new App($wpEnqueue, new FakeWpService(['addAction' => true]), $this->createMock(AcfService::class));
         $app->enqueueStyles();
     }
 
-    public function testEnqueueScripts()
+    public function testEnqueueScripts(): void
     {
-        Functions\expect('wp_register_script')->once();
-        Functions\expect('wp_enqueue_script')->once()->with('{{BPREPLACESLUG}}-js');
+        $wpEnqueue = $this->createMock(EnqueueManager::class);
+        $wpEnqueue->expects(self::once())->method('add')->with('js/{{BPREPLACESLUG}}.js')->willReturnSelf();
 
-        $app = new App();
-
+        $app = new App($wpEnqueue, new FakeWpService(['addAction' => true]), $this->createMock(AcfService::class));
         $app->enqueueScripts();
     }
 }

@@ -13,5 +13,3 @@ define('{{BPREPLACECAPSCONSTANT}}_TEMPLATE_PATH', {{BPREPLACECAPSCONSTANT}}_PATH
 // Register the autoloader
 $loader = require __DIR__ . '/../../../vendor/autoload.php';
 $loader->addPsr4('{{BPREPLACENAMESPACE}}\\Test\\', __DIR__ . '/../php/');
-
-require_once __DIR__ . '/PluginTestCase.php';

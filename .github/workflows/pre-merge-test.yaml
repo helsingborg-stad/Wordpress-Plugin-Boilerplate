@@ -28,6 +28,9 @@ jobs:
         php-version: '8.3'
         tools: composer:v2
 
+    - name: Fill template placeholders using setup.json
+      run: php setup.php
+
     - name: Install composer dependencies.
       run: composer install
 
