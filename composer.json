@@ -5,7 +5,7 @@
     "license": "MIT",
     "scripts": {
         "test": "vendor/bin/phpunit",
-        "test:coverage": "XDEBUG_MODE=coverage vendor/bin/phpunit",
+        "test:coverage": "XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text",
         "lint": "vendor/bin/mago lint",
         "fix": "vendor/bin/mago lint --format-after-fix --fix",
         "format": "vendor/bin/mago fmt"
